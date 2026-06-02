@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>听故事</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- 侧边栏（桌面端） -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">📖</div>
+                <h1>听故事</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-title">
+                        文件夹
+                        <button class="btn-icon" id="btn-new-folder" title="新建文件夹">+</button>
+                    </div>
+                    <ul class="folder-list" id="folder-list"></ul>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">记录</div>
+                    <ul class="record-list">
+                        <li class="nav-item" id="nav-heard" data-view="heard">
+                            <span class="nav-icon">⭐</span>
+                            <span>已听列表</span>
+                        </li>
+                        <li class="nav-item" id="nav-stats" data-view="stats">
+                            <span class="nav-icon">📊</span>
+                            <span>听时长统计</span>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-primary" id="btn-import">
+                    <span class="btn-icon">📥</span>
+                    导入故事
+                </button>
+                <input type="file" id="file-input" accept="audio/*" multiple style="display:none">
+            </div>
+        </aside>
+
+        <!-- 移动端顶部栏 -->
+        <header class="mobile-header">
+            <div class="logo">📖</div>
+            <div class="mobile-title" id="mobile-title">全部音频</div>
+            <button class="mobile-menu-btn" id="mobile-folder-btn">📂</button>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="main-header">
+                <h2 id="page-title">全部音频</h2>
+                <div class="header-actions">
+                    <span class="audio-count" id="audio-count"></span>
+                </div>
+            </header>
+
+            <!-- 音频列表视图 -->
+            <div class="view" id="view-audio-list">
+                <div class="audio-list" id="audio-list"></div>
+                <div class="empty-state" id="empty-state">
+                    <div class="empty-icon">🎈</div>
+                    <p>还没有音频故事哦~</p>
+                    <p class="empty-hint">点击右下角按钮导入故事吧 ✨</p>
+                </div>
+            </div>
+
+            <!-- 已听列表视图 -->
+            <div class="view hidden" id="view-heard">
+                <div class="audio-list" id="heard-list"></div>
+                <div class="empty-state" id="heard-empty">
+                    <div class="empty-icon">🌟</div>
+                    <p>还没有听完的故事~</p>
+                    <p class="empty-hint">听完的故事会出现在这里哦 🎉</p>
+                </div>
+            </div>
+
+            <!-- 统计视图 -->
+            <div class="view hidden" id="view-stats">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-total-time">0</div>
+                        <div class="stat-label">总听时长</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-total-count">0</div>
+                        <div class="stat-label">已听故事</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-total-files">0</div>
+                        <div class="stat-label">故事总数</div>
+                    </div>
+                </div>
+                <div class="stats-chart" id="stats-chart">
+                    <h3>📈 每日听时长（最近7天）</h3>
+                    <div class="chart-container" id="chart-container"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 播放器 -->
+        <div class="player" id="player">
+            <div class="player-info">
+                <div class="player-title" id="player-title">未播放</div>
+                <div class="player-folder" id="player-folder"></div>
+            </div>
+            <div class="player-controls">
+                <button class="control-btn" id="btn-prev" title="上一个">⏮</button>
+                <button class="control-btn play-btn" id="btn-play" title="播放/暂停">▶</button>
+                <button class="control-btn" id="btn-next" title="下一个">⏭</button>
+            </div>
+            <div class="player-progress">
+                <span class="time" id="current-time">0:00</span>
+                <div class="progress-bar" id="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                    <div class="progress-handle" id="progress-handle"></div>
+                </div>
+                <span class="time" id="total-time">0:00</span>
+            </div>
+            <div class="player-options">
+                <div class="option-group">
+                    <label>倍速</label>
+                    <select id="playback-rate">
+                        <option value="0.5">0.5x</option>
+                        <option value="0.75">0.75x</option>
+                        <option value="1" selected>1x</option>
+                        <option value="1.25">1.25x</option>
+                        <option value="1.5">1.5x</option>
+                        <option value="2">2x</option>
+                    </select>
+                </div>
+                <div class="option-group">
+                    <label>定时</label>
+                    <select id="timer-select">
+                        <option value="0">关闭</option>
+                        <option value="5">5分钟</option>
+                        <option value="10">10分钟</option>
+                        <option value="15">15分钟</option>
+                        <option value="30">30分钟</option>
+                        <option value="60">60分钟</option>
+                    </select>
+                </div>
+                <div class="option-group volume-group">
+                    <label>音量</label>
+                    <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
+                </div>
+            </div>
+            <div class="timer-display hidden" id="timer-display">
+                <span id="timer-remaining">定时: --:--</span>
+                <button class="btn-text" id="btn-cancel-timer">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移动端底部导航 -->
+    <nav class="mobile-nav" id="mobile-nav">
+        <div class="mobile-nav-item active" data-view="audio-list" data-tab="stories">
+            <span class="nav-icon-emoji">📚</span>
+            <span>故事</span>
+        </div>
+        <div class="mobile-nav-item" data-view="heard" data-tab="heard">
+            <span class="nav-icon-emoji">⭐</span>
+            <span>已听</span>
+        </div>
+        <div class="mobile-nav-item" data-view="stats" data-tab="stats">
+            <span class="nav-icon-emoji">📊</span>
+            <span>统计</span>
+        </div>
+    </nav>
+
+    <!-- 移动端浮动导入按钮 -->
+    <button class="mobile-fab" id="mobile-fab">📥</button>
+
+    <!-- 移动端文件夹选择面板 -->
+    <div class="mobile-folder-sheet hidden" id="mobile-folder-sheet">
+        <div class="folder-sheet-header">
+            <h3>📂 选择文件夹</h3>
+            <button class="btn-close" id="btn-close-folder-sheet">✕</button>
+        </div>
+        <ul class="folder-sheet-list" id="folder-sheet-list"></ul>
+        <div class="folder-sheet-actions">
+            <button class="btn-primary" id="btn-new-folder-mobile">🏷 新建文件夹</button>
+        </div>
+    </div>
+
+    <!-- 新建文件夹弹窗 -->
+    <div class="modal hidden" id="modal-folder">
+        <div class="modal-content">
+            <h3>🏷 新建文件夹</h3>
+            <input type="text" id="folder-name-input" placeholder="给文件夹起个好听的名字吧" maxlength="20">
+            <div class="modal-actions">
+                <button class="btn-secondary" id="btn-cancel-folder">取消</button>
+                <button class="btn-primary" id="btn-confirm-folder">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audio-element" preload="metadata"></audio>
+    <script src="app.js"></script>
+</body>
+</html>
